@@ -1,93 +1,79 @@
-import React, { useState } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell, ResponsiveContainer } from 'recharts';
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חוקר הגרפים</title>
+<style>
+  body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1e9fb;color:#1f2937;text-align:center}
+  main{max-width:720px;margin:auto}
+  section{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+  .chart{display:flex;gap:12px;height:260px;direction:ltr}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+  .bar{border-radius:8px 8px 0 0}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button{font:bold 20px Arial;padding:14px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}
+  button:disabled{cursor:default;background:#d1d5db;color:#555}
+  button.right{background:#16a34a;color:#fff}
+  button.wrong{background:#dc2626;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>🏆 חוקר הגרפים</h1>
+    <p>למד לקרוא גרפים בצורה מהנה!<br><small>עיצוב: מילכה ברקו גרש</small></p>
+    <b id="status"></b>
+  </section>
+  <section id="game"></section>
+</main>
+<script>
+const colors = ['#FF6B6B','#4ECDC4','#F2C94C','#FF8C42','#9B59B6'];
+// topic, names, values, question, answers, correct, points
+const levels = [
+  ['חיות בגן החיות',['אריות','פילים','קופים','ג\'ירפות'],[5,3,8,4],'כמה קופים יש בגן החיות?',[6,8,5,4],8,10],
+  ['פירות אהובים',['תפוח','בננה','תפוז','ענבים'],[12,15,9,11],'איזה פרי הכי אהוב (יש לו הכי הרבה)?',['תפוח','בננה','תפוז','ענבים'],'בננה',20],
+  ['ספורט בכיתה',['כדורגל','כדורסל','שחייה','ריצה'],[14,10,7,5],'כמה ילדים בסך הכל אוהבים ספורט?',[30,36,40,32],36,30],
+  ['ימי השבוע',['ראשון','שני','שלישי','רביעי','חמישי'],[6,8,5,9,7],'באיזה יום היו הכי הרבה תלמידים בכיתה?',['ראשון','שני','רביעי','חמישי'],'רביעי',20],
+  ['צעצועים בחנות',['רכבות','בובות','כדורים','פאזלים'],[18,22,15,12],'כמה יותר בובות מפאזלים יש בחנות?',[8,10,12,7],10,30]
+];
+let current = 0, score = 0, stars = 0;
+const game = document.getElementById('game');
+const status = () => document.getElementById('status').textContent = `נקודות: ${score}  ${'⭐'.repeat(stars)}`;
 
-export default function InteractiveGraphWorksheet() {
-
-
-  const data = [
-    { name: 'ינואר', value: 4, color: '#FF6B6B' },
-    { name: 'פברואר', value: 2, color: '#4ECDC4' },
-    { name: 'מרץ', value: 6, color: '#FFE66D' },
-    { name: 'אפריל', value: 3, color: '#FF8C42' }
-  ];
-
-  const activityLinks = {
-    1: 'https://claude.ai/public/artifacts/2700d463-0076-40bc-82ec-d3d90cc7f84d',
-    2: 'https://claude.ai/public/artifacts/f33e45a3-9728-4bc0-8761-c7d03abe766f',
-    3: 'https://claude.ai/public/artifacts/c19cb2fc-56b1-407d-aeed-fce40be7aff7',
-    4: 'https://claude.ai/public/artifacts/3dfee0d3-7d05-488e-8acb-a63a2989ff9c',
-    5: 'https://claude.ai/public/artifacts/a6303a67-da72-447c-9588-1d9e938798c5',
-    6: 'https://claude.ai/public/artifacts/2059fc61-ba18-46ba-9c2a-ffde951873b1',
-    7: 'https://claude.ai/public/artifacts/b77593f6-4604-4276-a96b-a8e55aea8916'
-  };
-
-  const handleButtonClick = (num) => {
-    window.open(activityLinks[num], '_blank');
-  };
-
-
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-8" dir="rtl">
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-8">
-        
-        {/* Header */}
-        <div className="text-center mb-8 border-b-4 border-purple-500 pb-6">
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <span className="text-4xl">📊</span>
-            <h1 className="text-4xl font-bold text-purple-700">עולים על הגרף</h1>
-            <span className="text-4xl">📈</span>
-          </div>
-          <p className="text-gray-600 text-lg mt-2">לחצו על המספרים ובצעו את הפעילויות לפי הסדר</p>
-        </div>
-
-        {/* Graph Section */}
-        <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-6 mb-8 border-2 border-purple-200">
-          <h2 className="text-2xl font-bold text-center mb-6 text-purple-700">לומדים עם מילכה לעבוד עם גרפים</h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-              <XAxis 
-                dataKey="name" 
-                tick={{ fill: '#4a5568', fontSize: 14, fontWeight: 'bold' }}
-              />
-              <YAxis 
-                tick={{ fill: '#4a5568', fontSize: 14 }}
-                label={{ value: 'מכירות (באלפים)', angle: -90, position: 'insideLeft' }}
-              />
-              <Bar dataKey="value" radius={[10, 10, 0, 0]}>
-                {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Interactive Buttons */}
-        <div className="mb-8">
-          <h3 className="text-xl font-bold text-center mb-4 text-purple-700">בחרו פעילות:</h3>
-          <div className="grid grid-cols-7 gap-3">
-            {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-              <button
-                key={num}
-                onClick={() => handleButtonClick(num)}
-                className="h-16 rounded-lg font-bold text-xl transition-all transform hover:scale-110 hover:shadow-lg bg-blue-500 text-white hover:bg-blue-600"
-              >
-                {num}
-              </button>
-            ))}
-          </div>
-        </div>
-
-
-
-        {/* Footer */}
-        <div className="text-center text-gray-500 text-sm mt-8 pt-6 border-t border-gray-200">
-          <p>עריכה ועיצוב: מילכה ברקו גרש</p>
-          <p className="mt-2">גרסה דיגיטלית אינטראקטיבית</p>
-        </div>
-      </div>
-    </div>
-  );
+function show() {
+  const [topic, names, values, question, answers] = levels[current];
+  const max = Math.max(...values);
+  game.innerHTML = `<h2>${topic}</h2><p>שלב ${current + 1} מתוך ${levels.length}</p>
+    <div class="chart">${values.map((v, i) => `<div class="col"><b>${v}</b><div class="bar" style="height:${v / max * 200}px;background:${colors[i]}"></div><span>${names[i]}</span></div>`).join('')}</div>
+    <h3>${question}</h3>
+    <div class="answers">${answers.map(a => `<button>${a}</button>`).join('')}</div>
+    <div id="feedback"></div>`;
+  game.querySelectorAll('.answers button').forEach((b, i) => b.onclick = () => check(i));
+  status();
 }
+
+function check(choice) {
+  const [, , , , answers, correct, points] = levels[current];
+  const ok = answers[choice] === correct;
+  if (ok) { score += points; stars++; }
+  game.querySelectorAll('.answers button').forEach((b, i) => {
+    b.disabled = true;
+    if (answers[i] === correct) b.className = 'right';
+    else if (i === choice) b.className = 'wrong';
+  });
+  const last = current === levels.length - 1;
+  document.getElementById('feedback').innerHTML =
+    `<p><b>${ok ? `🎉 מצוין! קיבלת ${points} נקודות!` : `לא נורא. התשובה הנכונה היא: ${correct}`}</b></p>
+     ${last ? `<h2>כל הכבוד! סיימת את כל השלבים!</h2>` : ''}
+     <button id="next">${last ? 'שחק שוב' : 'לשלב הבא'}</button>`;
+  document.getElementById('next').onclick = () => {
+    if (last) { current = 0; score = 0; stars = 0; } else current++;
+    show();
+  };
+  status();
+}
+show();
+</script>
+</body>
+</html>
