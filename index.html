@@ -1,0 +1,248 @@
+import React, { useState, useEffect } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, ResponsiveContainer } from 'recharts';
+import { Trophy, Star, ArrowRight } from 'lucide-react';
+
+const GraphLearningGame = () => {
+  const [currentLevel, setCurrentLevel] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [stars, setStars] = useState(0);
+
+  const levels = [
+    {
+      topic: 'חיות בגן החיות',
+      data: [
+        { name: 'אריות', value: 5, color: '#FF6B6B' },
+        { name: 'פילים', value: 3, color: '#4ECDC4' },
+        { name: 'קופים', value: 8, color: '#FFE66D' },
+        { name: 'ג\'ירפות', value: 4, color: '#FF8C42' }
+      ],
+      question: 'כמה קופים יש בגן החיות?',
+      answers: [6, 8, 5, 4],
+      correctAnswer: 8,
+      difficulty: 'easy'
+    },
+    {
+      topic: 'פירות אהובים',
+      data: [
+        { name: 'תפוח', value: 12, color: '#E74C3C' },
+        { name: 'בננה', value: 15, color: '#F39C12' },
+        { name: 'תפוז', value: 9, color: '#E67E22' },
+        { name: 'ענבים', value: 11, color: '#9B59B6' }
+      ],
+      question: 'איזה פרי הכי אהוב (יש לו הכי הרבה)?',
+      answers: ['תפוח', 'בננה', 'תפוז', 'ענבים'],
+      correctAnswer: 'בננה',
+      difficulty: 'medium'
+    },
+    {
+      topic: 'ספורט בכיתה',
+      data: [
+        { name: 'כדורגל', value: 14, color: '#3498DB' },
+        { name: 'כדורסל', value: 10, color: '#E74C3C' },
+        { name: 'שחייה', value: 7, color: '#1ABC9C' },
+        { name: 'ריצה', value: 5, color: '#F39C12' }
+      ],
+      question: 'כמה ילדים בסך הכל אוהבים ספורט?',
+      answers: [30, 36, 40, 32],
+      correctAnswer: 36,
+      difficulty: 'hard'
+    },
+    {
+      topic: 'ימי השבוע',
+      data: [
+        { name: 'ראשון', value: 6, color: '#E74C3C' },
+        { name: 'שני', value: 8, color: '#3498DB' },
+        { name: 'שלישי', value: 5, color: '#2ECC71' },
+        { name: 'רביעי', value: 9, color: '#F39C12' },
+        { name: 'חמישי', value: 7, color: '#9B59B6' }
+      ],
+      question: 'באיזה יום היו הכי הרבה תלמידים בכיתה?',
+      answers: ['ראשון', 'שני', 'רביעי', 'חמישי'],
+      correctAnswer: 'רביעי',
+      difficulty: 'medium'
+    },
+    {
+      topic: 'צעצועים בחנות',
+      data: [
+        { name: 'רכבות', value: 18, color: '#3498DB' },
+        { name: 'בובות', value: 22, color: '#E91E63' },
+        { name: 'כדורים', value: 15, color: '#4CAF50' },
+        { name: 'פאזלים', value: 12, color: '#FF9800' }
+      ],
+      question: 'כמה יותר בובות מפאזלים יש בחנות?',
+      answers: [8, 10, 12, 7],
+      correctAnswer: 10,
+      difficulty: 'hard'
+    }
+  ];
+
+  const level = levels[currentLevel];
+
+  const handleAnswer = (answer) => {
+    setSelectedAnswer(answer);
+    setShowFeedback(true);
+
+    if (answer === level.correctAnswer) {
+      const points = level.difficulty === 'easy' ? 10 : level.difficulty === 'medium' ? 20 : 30;
+      setScore(score + points);
+      setStars(stars + 1);
+    }
+  };
+
+  const nextLevel = () => {
+    if (currentLevel < levels.length - 1) {
+      setCurrentLevel(currentLevel + 1);
+      setSelectedAnswer(null);
+      setShowFeedback(false);
+    }
+  };
+
+  const resetGame = () => {
+    setCurrentLevel(0);
+    setScore(0);
+    setStars(0);
+    setSelectedAnswer(null);
+    setShowFeedback(false);
+  };
+
+  const isCorrect = selectedAnswer === level.correctAnswer;
+  const isGameComplete = currentLevel === levels.length - 1 && showFeedback;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 p-8" dir="rtl">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <Trophy className="text-yellow-500" size={32} />
+              <div>
+                <h1 className="text-3xl font-bold text-gray-800">חוקר הגרפים</h1>
+                <p className="text-gray-600">למד לקרוא גרפים בצורה מהנה!</p>
+                <p className="text-sm text-gray-500 mt-1">עיצוב: מילכה ברקו גרש</p>
+              </div>
+            </div>
+            <div className="flex gap-6">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">{score}</div>
+                <div className="text-sm text-gray-600">נקודות</div>
+              </div>
+              <div className="text-center">
+                <div className="flex justify-center gap-1">
+                  {[...Array(stars)].map((_, i) => (
+                    <Star key={i} size={20} fill="#FFD700" color="#FFD700" />
+                  ))}
+                </div>
+                <div className="text-sm text-gray-600">כוכבים</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Game Complete */}
+        {isGameComplete ? (
+          <div className="bg-white rounded-2xl shadow-xl p-12 text-center">
+            <Trophy className="mx-auto text-yellow-500 mb-4" size={80} />
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">כל הכבוד! סיימת את כל השלבים!</h2>
+            <div className="flex justify-center gap-2 mb-6">
+              {[...Array(stars)].map((_, i) => (
+                <Star key={i} size={32} fill="#FFD700" color="#FFD700" />
+              ))}
+            </div>
+            <p className="text-2xl text-gray-700 mb-8">הציון שלך: {score} נקודות</p>
+            <button
+              onClick={resetGame}
+              className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-xl text-xl font-bold hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105"
+            >
+              שחק שוב
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Level Info */}
+            <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-bold text-gray-800">{level.topic}</h2>
+                <div className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full font-bold">
+                  שלב {currentLevel + 1} מתוך {levels.length}
+                </div>
+              </div>
+
+              {/* Graph */}
+              <div className="bg-gray-50 rounded-xl p-6 mb-6">
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={level.data}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" style={{ fontSize: '14px' }} />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                      {level.data.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Question */}
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-4">{level.question}</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  {level.answers.map((answer, index) => (
+                    <button
+                      key={index}
+                      onClick={() => !showFeedback && handleAnswer(answer)}
+                      disabled={showFeedback}
+                      className={`p-4 rounded-xl text-lg font-bold transition-all transform hover:scale-105 ${
+                        showFeedback
+                          ? answer === level.correctAnswer
+                            ? 'bg-green-500 text-white'
+                            : answer === selectedAnswer
+                            ? 'bg-red-500 text-white'
+                            : 'bg-gray-200 text-gray-400'
+                          : 'bg-blue-500 text-white hover:bg-blue-600'
+                      }`}
+                    >
+                      {answer}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Feedback */}
+              {showFeedback && (
+                <div className={`p-6 rounded-xl mb-4 ${isCorrect ? 'bg-green-100' : 'bg-red-100'}`}>
+                  <p className={`text-xl font-bold mb-2 ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
+                    {isCorrect ? '🎉 מצוין! תשובה נכונה!' : '❌ לא נורא, נסה שוב בפעם הבאה'}
+                  </p>
+                  <p className="text-gray-700">
+                    {isCorrect 
+                      ? `קיבלת ${level.difficulty === 'easy' ? 10 : level.difficulty === 'medium' ? 20 : 30} נקודות!`
+                      : `התשובה הנכונה היא: ${level.correctAnswer}`
+                    }
+                  </p>
+                </div>
+              )}
+
+              {/* Next Button */}
+              {showFeedback && currentLevel < levels.length - 1 && (
+                <button
+                  onClick={nextLevel}
+                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-4 rounded-xl text-xl font-bold hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105 flex items-center justify-center gap-2"
+                >
+                  <span>לשלב הבא</span>
+                  <ArrowRight size={24} />
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default GraphLearningGame;
